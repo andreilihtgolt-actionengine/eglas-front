@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -9,44 +7,35 @@ import {
 } from 'react';
 import * as authApi from '../api/auth';
 import type { AuthUser, LoginPayload, RegisterPayload } from '../types/auth';
+import { AuthContext } from './AuthContextBase';
 
 const TOKEN_KEY = 'eglas_access_token';
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  token: string | null;
-  isLoading: boolean;
-  login: (payload: LoginPayload) => Promise<AuthUser>;
-  register: (payload: RegisterPayload) => Promise<AuthUser>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(
     () => localStorage.getItem(TOKEN_KEY),
   );
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    return localStorage.getItem(TOKEN_KEY) ? true : false;
+  });
 
   const persistSession = useCallback((accessToken: string, authUser: AuthUser) => {
     localStorage.setItem(TOKEN_KEY, accessToken);
     setToken(accessToken);
     setUser(authUser);
+    setIsLoading(true);
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {
-    if (!token) {
-      setIsLoading(false);
-      return;
-    }
+    if (!token) return;
 
     authApi
       .fetchMe(token)
@@ -79,12 +68,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
-  return context;
 }
