@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { getRoleHome } from '../lib/roleRoutes';
 import type { Role } from '../types/auth';
 

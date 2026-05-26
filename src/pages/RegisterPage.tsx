@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { PassionFruitLogo } from '../components/PassionFruitLogo';
+import { useAuth } from '../context/useAuth';
 import { getRoleHome } from '../lib/roleRoutes';
 
 export function RegisterPage() {
@@ -36,6 +37,8 @@ export function RegisterPage() {
 
   return (
     <div className="auth-page">
+        <PassionFruitLogo />
+
       <form className="auth-card" onSubmit={handleSubmit}>
         <h1>Регистрация</h1>
         <label>

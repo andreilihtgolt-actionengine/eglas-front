@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import type { ReactNode } from 'react';
+import { useAuth } from '../context/useAuth';
 
 interface RoleLayoutProps {
   title: string;
+  children?: ReactNode;
 }
 
-export function RoleLayout({ title }: RoleLayoutProps) {
+export function RoleLayout({ title, children }: RoleLayoutProps) {
   const { user, logout } = useAuth();
 
   return (
@@ -22,7 +24,7 @@ export function RoleLayout({ title }: RoleLayoutProps) {
         </button>
       </header>
       <main className="role-main">
-        <p>Здесь будет контент для роли.</p>
+        {children ?? <p>Здесь будет контент для роли.</p>}
         <Link to="/login">На страницу входа</Link>
       </main>
     </div>
